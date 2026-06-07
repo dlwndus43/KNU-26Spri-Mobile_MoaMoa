@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/deliveryDetailMain"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/tvDeliveryDetail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="배달비 공유 상세"
+            android:textSize="18sp"
+            android:layout_marginBottom="24dp" />
+
+        <Button
+            android:id="@+id/btnDeliveryJoin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="참여하기"
+            android:layout_marginBottom="10dp" />
+
+        <Button
+            android:id="@+id/btnDeliveryDelete"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="배달비 공유 취소"
+            android:layout_marginBottom="10dp" />
+
+        <Button
+            android:id="@+id/btnDeliveryDetailBack"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="뒤로가기" />
+
+    </LinearLayout>
+
+</ScrollView>

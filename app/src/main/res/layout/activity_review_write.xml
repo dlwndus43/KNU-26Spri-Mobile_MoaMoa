@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/reviewWriteMain"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="리뷰 작성"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="20dp" />
+
+        <EditText
+            android:id="@+id/edtTargetEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="파티 개설자 이메일"
+            android:inputType="textEmailAddress"
+            android:layout_marginBottom="10dp" />
+
+        <EditText
+            android:id="@+id/edtScore"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="별점 1~5"
+            android:inputType="number"
+            android:layout_marginBottom="10dp" />
+
+        <EditText
+            android:id="@+id/edtReviewContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="리뷰 내용"
+            android:inputType="textMultiLine"
+            android:minLines="4"
+            android:gravity="top"
+            android:layout_marginBottom="20dp" />
+
+        <Button
+            android:id="@+id/btnReviewSubmit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="리뷰 등록"
+            android:layout_marginBottom="10dp" />
+
+        <Button
+            android:id="@+id/btnReviewCancel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="취소" />
+
+    </LinearLayout>
+
+</ScrollView>

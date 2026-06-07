@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "387062674653",
+    "project_id": "moamoa-37af1",
+    "storage_bucket": "moamoa-37af1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:387062674653:android:5036817ee85ca164579734",
+        "android_client_info": {
+          "package_name": "com.project.moamoa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBrR1Dt7DvrkA1iJEq_Oid9P8DakqeXVbQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

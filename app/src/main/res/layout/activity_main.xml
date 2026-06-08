@@ -1,68 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
+<androidx.drawerlayout.widget.DrawerLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:background="@android:color/white">
+
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/white">
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="25dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="25dp">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MoA." android:fontFamily="@font/mali_bold" android:textSize="36sp" android:textStyle="bold" android:textColor="#000000" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1인가구 공유 플랫폼" android:fontFamily="@font/gowun_dodum" android:textSize="14sp" android:textColor="#555555" android:layout_marginTop="-5dp"/>
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/btn_menu"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="≡"
+                        android:textSize="35sp"
+                        android:textColor="#000000"
+                        android:padding="10dp"
+                        android:clickable="true"
+                        android:focusable="true" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/layout_group_buy" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingVertical="10dp" android:background="?attr/selectableItemBackground">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="공동 구매" android:fontFamily="@font/gowun_dodum" android:textSize="22sp" android:textStyle="bold" android:textColor="#000000" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=">" android:fontFamily="@font/gowun_dodum" android:textSize="22sp" android:textStyle="bold" android:textColor="#000000" />
+                </LinearLayout>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="• 아직 등록된 게시글이 없습니다." android:textColor="#888888" android:textSize="14sp" android:layout_marginBottom="40dp" android:layout_marginStart="5dp"/>
+
+                <LinearLayout android:id="@+id/layout_delivery" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingVertical="10dp" android:background="?attr/selectableItemBackground">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="배달비 1/n" android:fontFamily="@font/gowun_dodum" android:textSize="22sp" android:textStyle="bold" android:textColor="#000000" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=">" android:fontFamily="@font/gowun_dodum" android:textSize="22sp" android:textStyle="bold" android:textColor="#000000" />
+                </LinearLayout>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="• 아직 등록된 게시글이 없습니다." android:textColor="#888888" android:textSize="14sp" android:layout_marginBottom="40dp" android:layout_marginStart="5dp"/>
+
+                <LinearLayout android:id="@+id/layout_community" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingVertical="10dp" android:background="?attr/selectableItemBackground">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="커뮤니티" android:fontFamily="@font/gowun_dodum" android:textSize="22sp" android:textStyle="bold" android:textColor="#000000" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=">" android:fontFamily="@font/gowun_dodum" android:textSize="22sp" android:textStyle="bold" android:textColor="#000000" />
+                </LinearLayout>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="• 아직 등록된 게시글이 없습니다." android:textColor="#888888" android:textSize="14sp" android:layout_marginBottom="40dp" android:layout_marginStart="5dp"/>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fab_add_post"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="30dp"
+            android:src="@android:drawable/ic_input_add"
+            app:backgroundTint="#000000"
+            app:tint="#FFFFFF" />
+
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
+        android:id="@+id/nav_view"
+        android:layout_width="240dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:background="@android:color/white"
         android:orientation="vertical"
-        android:padding="24dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="MoaMoa"
-            android:textSize="32sp"
-            android:textStyle="bold"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="1인 가구를 위한 공동구매 &amp; 배달비 공유 플랫폼"
-            android:textSize="14sp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="32dp" />
-
-        <Button
-            android:id="@+id/btnGroupBuy"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="공동구매"
-            android:layout_marginBottom="12dp" />
-
-        <Button
-            android:id="@+id/btnDelivery"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="배달비 공유"
-            android:layout_marginBottom="12dp" />
-
-        <Button
-            android:id="@+id/btnCommunity"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="커뮤니티 / 리뷰"
-            android:layout_marginBottom="12dp" />
-
-        <Button
-            android:id="@+id/btnMyPage"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="마이페이지"
-            android:layout_marginBottom="24dp" />
-
-        <Button
-            android:id="@+id/btnLogout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="로그아웃" />
-
+        android:padding="20dp"
+        android:elevation="10dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="메뉴" android:textSize="24sp" android:textStyle="bold" android:layout_marginBottom="30dp"/>
+        <TextView android:id="@+id/menu_mypage" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="마이페이지" android:padding="15dp" android:textSize="18sp"/>
+        <TextView android:id="@+id/menu_my_posts" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="내가 적은 글" android:padding="15dp" android:textSize="18sp"/>
+        <TextView android:id="@+id/menu_trade_history" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="거래 내역" android:padding="15dp" android:textSize="18sp"/>
     </LinearLayout>
 
-</ScrollView>
+</androidx.drawerlayout.widget.DrawerLayout>

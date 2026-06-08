@@ -7,9 +7,6 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentReference;
@@ -18,7 +15,10 @@ import com.google.firebase.firestore.FirebaseFirestore;
 public class GroupBuyDetailActivity extends AppCompatActivity {
 
     TextView tvDetail;
-    Button btnJoin, btnDelete, btnBack;
+    TextView tvTitle;
+    TextView tvInfo;
+    TextView btnBack;
+    Button btnJoin;
 
     FirebaseAuth auth;
     FirebaseFirestore db;
@@ -33,21 +33,20 @@ public class GroupBuyDetailActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_group_buy_detail);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.groupBuyDetailMain), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        setContentView(R.layout.activity_post_detail);
 
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        tvDetail = findViewById(R.id.tvDetail);
-        btnJoin = findViewById(R.id.btnJoin);
-        btnDelete = findViewById(R.id.btnDelete);
-        btnBack = findViewById(R.id.btnBack);
+        tvDetail = findViewById(R.id.tv_detail_content);
+        tvTitle = findViewById(R.id.tv_detail_title);
+        tvInfo = findViewById(R.id.tv_detail_info);
+        btnBack = findViewById(R.id.tv_back);
+
+        btnJoin = findViewById(R.id.btn_open_chat);
+        btnJoin.setText("공동구매 참여하기");
+
 
         partyId = getIntent().getStringExtra("partyId");
 
@@ -58,7 +57,6 @@ public class GroupBuyDetailActivity extends AppCompatActivity {
         }
 
         btnJoin.setOnClickListener(v -> joinParty());
-        btnDelete.setOnClickListener(v -> deleteParty());
         btnBack.setOnClickListener(v -> finish());
 
         loadDetail();
@@ -95,14 +93,14 @@ public class GroupBuyDetailActivity extends AppCompatActivity {
                     currentPeople = currentLong == null ? 0 : currentLong.intValue();
                     maxPeople = maxLong == null ? 0 : maxLong.intValue();
 
+                    tvTitle.setText(title + " 같이 사실 분!");
+                    tvInfo.setText((category != null ? category : "공동구매") + " | " + region);
+
                     tvDetail.setText(
                             "공동구매 상세\n\n" +
-                                    "카테고리: " + category + "\n" +
-                                    "물품명: " + title + "\n" +
                                     "가격: " + price + "원\n" +
                                     "개수/수량: " + quantity + "\n" +
                                     "모집 인원: " + currentPeople + " / " + maxPeople + "명\n" +
-                                    "지역: " + region + "\n" +
                                     "분배 방식: " + divideMethod + "\n" +
                                     "계좌: " + account + "\n" +
                                     "상태: " + status + "\n\n" +
@@ -195,34 +193,5 @@ public class GroupBuyDetailActivity extends AppCompatActivity {
             loadDetail();
         }).addOnFailureListener(e ->
                 Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show());
-    }
-
-    private void deleteParty() {
-        if (auth.getCurrentUser() == null) {
-            Toast.makeText(this, "로그인이 필요합니다.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        String uid = auth.getCurrentUser().getUid();
-
-        if (!uid.equals(ownerUid)) {
-            Toast.makeText(this, "개설자만 취소할 수 있습니다.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        if (currentPeople > 1) {
-            Toast.makeText(this, "참여자가 있어 취소할 수 없습니다.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        db.collection("group_buys")
-                .document(partyId)
-                .delete()
-                .addOnSuccessListener(unused -> {
-                    Toast.makeText(this, "공동구매가 취소되었습니다.", Toast.LENGTH_SHORT).show();
-                    finish();
-                })
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "취소 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show());
     }
 }

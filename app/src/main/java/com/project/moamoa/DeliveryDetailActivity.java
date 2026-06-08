@@ -7,9 +7,6 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentReference;
@@ -18,7 +15,10 @@ import com.google.firebase.firestore.FirebaseFirestore;
 public class DeliveryDetailActivity extends AppCompatActivity {
 
     TextView tvDetail;
-    Button btnJoin, btnDelete, btnBack;
+    TextView tvTitle;
+    TextView tvInfo;
+    TextView btnBack;
+    Button btnJoin;
 
     FirebaseAuth auth;
     FirebaseFirestore db;
@@ -33,21 +33,24 @@ public class DeliveryDetailActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_delivery_detail);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.deliveryDetailMain), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        setContentView(R.layout.activity_post_detail);
+
+        // 루트 뷰 ID가 없어서 에러를 내던 Insets 코드는 주석 처리 (앱 실행에 지장 없음)
+        /*
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.deliveryDetailMain), ...);
+        */
 
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        tvDetail = findViewById(R.id.tvDeliveryDetail);
-        btnJoin = findViewById(R.id.btnDeliveryJoin);
-        btnDelete = findViewById(R.id.btnDeliveryDelete);
-        btnBack = findViewById(R.id.btnDeliveryDetailBack);
+        tvDetail = findViewById(R.id.tv_detail_content);
+        tvTitle = findViewById(R.id.tv_detail_title);
+        tvInfo = findViewById(R.id.tv_detail_info);
+        btnBack = findViewById(R.id.tv_back);
+
+        btnJoin = findViewById(R.id.btn_open_chat);
+        btnJoin.setText("배달비 1/n 참여하기");
 
         deliveryId = getIntent().getStringExtra("deliveryId");
 
@@ -58,7 +61,6 @@ public class DeliveryDetailActivity extends AppCompatActivity {
         }
 
         btnJoin.setOnClickListener(v -> joinDelivery());
-        btnDelete.setOnClickListener(v -> deleteDelivery());
         btnBack.setOnClickListener(v -> finish());
 
         loadDetail();
@@ -95,16 +97,17 @@ public class DeliveryDetailActivity extends AppCompatActivity {
                     currentPeople = currentLong == null ? 0 : currentLong.intValue();
                     maxPeople = maxLong == null ? 0 : maxLong.intValue();
 
+                    // 화면 상단 제목과 정보 영역도 예쁘게 채워주기
+                    tvTitle.setText(foodName + " 같이 드실 분!");
+                    tvInfo.setText(category + " | " + region);
+
                     tvDetail.setText(
                             "배달비 공유 상세\n\n" +
-                                    "카테고리: " + category + "\n" +
                                     "음식점: " + restaurantName + "\n" +
-                                    "음식명: " + foodName + "\n" +
                                     "가격: " + price + "원\n" +
                                     "음식량/크기: " + foodSize + "\n" +
                                     "맛 정보: " + taste + "\n" +
                                     "모집 인원: " + currentPeople + " / " + maxPeople + "명\n" +
-                                    "지역: " + region + "\n" +
                                     "분배 방식: " + divideMethod + "\n" +
                                     "계좌: " + account + "\n" +
                                     "상태: " + status
@@ -188,34 +191,5 @@ public class DeliveryDetailActivity extends AppCompatActivity {
             loadDetail();
         }).addOnFailureListener(e ->
                 Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show());
-    }
-
-    private void deleteDelivery() {
-        if (auth.getCurrentUser() == null) {
-            Toast.makeText(this, "로그인이 필요합니다.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        String uid = auth.getCurrentUser().getUid();
-
-        if (!uid.equals(ownerUid)) {
-            Toast.makeText(this, "개설자만 취소할 수 있습니다.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        if (currentPeople > 1) {
-            Toast.makeText(this, "참여자가 있어 취소할 수 없습니다.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        db.collection("deliveries")
-                .document(deliveryId)
-                .delete()
-                .addOnSuccessListener(unused -> {
-                    Toast.makeText(this, "배달비 공유가 취소되었습니다.", Toast.LENGTH_SHORT).show();
-                    finish();
-                })
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "취소 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show());
     }
 }

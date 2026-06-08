@@ -4,13 +4,11 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FieldValue;
@@ -21,9 +19,9 @@ import java.util.Map;
 
 public class DeliveryWriteActivity extends AppCompatActivity {
 
-    EditText edtCategory, edtRestaurantName, edtFoodName, edtPrice, edtFoodSize;
-    EditText edtTaste, edtMaxPeople, edtRegion, edtDivideMethod, edtAccount;
-    Button btnSubmit, btnCancel;
+    EditText etProductName, etPrice, etMaxPeople, etMethod, etLocation, etContent;
+    Button btnSubmit;
+    TextView btnCancel;
 
     FirebaseAuth auth;
     FirebaseFirestore db;
@@ -32,30 +30,21 @@ public class DeliveryWriteActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_delivery_write);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.deliveryWriteMain), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        setContentView(R.layout.activity_add_post);
 
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        edtCategory = findViewById(R.id.edtDeliveryCategory);
-        edtRestaurantName = findViewById(R.id.edtRestaurantName);
-        edtFoodName = findViewById(R.id.edtFoodName);
-        edtPrice = findViewById(R.id.edtDeliveryPrice);
-        edtFoodSize = findViewById(R.id.edtFoodSize);
-        edtTaste = findViewById(R.id.edtTaste);
-        edtMaxPeople = findViewById(R.id.edtDeliveryMaxPeople);
-        edtRegion = findViewById(R.id.edtDeliveryRegion);
-        edtDivideMethod = findViewById(R.id.edtDeliveryDivideMethod);
-        edtAccount = findViewById(R.id.edtDeliveryAccount);
+        etProductName = findViewById(R.id.et_product_name);
+        etPrice = findViewById(R.id.et_estimated_price);
+        etMaxPeople = findViewById(R.id.et_max_people);
+        etMethod = findViewById(R.id.et_distribution_method);
+        etLocation = findViewById(R.id.et_location);
+        etContent = findViewById(R.id.et_post_content);
 
-        btnSubmit = findViewById(R.id.btnDeliverySubmit);
-        btnCancel = findViewById(R.id.btnDeliveryCancel);
+        btnSubmit = findViewById(R.id.btn_upload);
+        btnCancel = findViewById(R.id.tv_back);
 
         btnSubmit.setOnClickListener(v -> submitDelivery());
         btnCancel.setOnClickListener(v -> finish());
@@ -68,22 +57,15 @@ public class DeliveryWriteActivity extends AppCompatActivity {
             return;
         }
 
-        String category = edtCategory.getText().toString().trim();
-        String restaurantName = edtRestaurantName.getText().toString().trim();
-        String foodName = edtFoodName.getText().toString().trim();
-        String priceText = edtPrice.getText().toString().trim();
-        String foodSize = edtFoodSize.getText().toString().trim();
-        String taste = edtTaste.getText().toString().trim();
-        String maxPeopleText = edtMaxPeople.getText().toString().trim();
-        String region = edtRegion.getText().toString().trim();
-        String divideMethod = edtDivideMethod.getText().toString().trim();
-        String account = edtAccount.getText().toString().trim();
+        String restaurantName = etProductName.getText().toString().trim();
+        String priceText = etPrice.getText().toString().trim();
+        String maxPeopleText = etMaxPeople.getText().toString().trim();
+        String divideMethod = etMethod.getText().toString().trim();
+        String region = etLocation.getText().toString().trim();
+        String content = etContent.getText().toString().trim();
 
-        if (TextUtils.isEmpty(category) || TextUtils.isEmpty(restaurantName)
-                || TextUtils.isEmpty(foodName) || TextUtils.isEmpty(priceText)
-                || TextUtils.isEmpty(foodSize) || TextUtils.isEmpty(taste)
-                || TextUtils.isEmpty(maxPeopleText) || TextUtils.isEmpty(region)
-                || TextUtils.isEmpty(divideMethod) || TextUtils.isEmpty(account)) {
+        if (TextUtils.isEmpty(restaurantName) || TextUtils.isEmpty(priceText)
+                || TextUtils.isEmpty(maxPeopleText) || TextUtils.isEmpty(region)) {
             Toast.makeText(this, "필수 정보를 모두 입력하세요.", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -109,17 +91,17 @@ public class DeliveryWriteActivity extends AppCompatActivity {
 
         Map<String, Object> data = new HashMap<>();
         data.put("type", "delivery");
-        data.put("category", category);
+        data.put("category", "배달비 1/n");
         data.put("restaurantName", restaurantName);
-        data.put("foodName", foodName);
+        data.put("foodName", restaurantName);
         data.put("price", price);
-        data.put("foodSize", foodSize);
-        data.put("taste", taste);
+        data.put("foodSize", "상세 내용 참조");
+        data.put("taste", "상세 내용 참조");
         data.put("maxPeople", maxPeople);
         data.put("currentPeople", 1);
         data.put("region", region);
         data.put("divideMethod", divideMethod);
-        data.put("account", account);
+        data.put("account", content.isEmpty() ? "만나서 결제" : content);
         data.put("ownerUid", uid);
         data.put("ownerEmail", email);
         data.put("status", "open");

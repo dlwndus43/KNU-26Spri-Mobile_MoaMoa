@@ -1,79 +1,53 @@
 package com.project.moamoa;
 
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import android.view.Gravity;
 import android.widget.Button;
-import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class GroupBuyListActivity extends AppCompatActivity {
 
-    TextView tvBack, tvTitle, tvEmptyState;
-    RecyclerView rvPosts;
-    Button btnWrite;
+    LinearLayout listLayout;
+    Button btnWrite, btnBack;
 
     FirebaseFirestore db;
-    GroupBuyAdapter adapter;
-    List<DocumentSnapshot> groupBuyList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_group_buy_list);
 
-        setContentView(R.layout.activity_post_list);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.groupBuyListMain), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
 
         db = FirebaseFirestore.getInstance();
 
-        tvBack = findViewById(R.id.tv_back);
-        tvTitle = findViewById(R.id.tv_title);
-        tvEmptyState = findViewById(R.id.tv_empty_state);
-        rvPosts = findViewById(R.id.rv_posts);
+        listLayout = findViewById(R.id.listLayout);
+        btnWrite = findViewById(R.id.btnWrite);
+        btnBack = findViewById(R.id.btnBack);
 
-        tvTitle.setText("공동구매 게시판");
+        btnWrite.setOnClickListener(v -> {
+            Intent intent = new Intent(GroupBuyListActivity.this, GroupBuyWriteActivity.class);
+            startActivity(intent);
+        });
 
-        rvPosts.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new GroupBuyAdapter();
-        rvPosts.setAdapter(adapter);
-
-        ViewGroup frameLayout = (ViewGroup) rvPosts.getParent();
-        btnWrite = new Button(this);
-        btnWrite.setText("글쓰기");
-        btnWrite.setBackgroundColor(Color.parseColor("#000000"));
-        btnWrite.setTextColor(Color.parseColor("#FFFFFF"));
-        btnWrite.setTextSize(18);
-
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                150
-        );
-        params.gravity = android.view.Gravity.BOTTOM;
-        params.setMargins(40, 40, 40, 40);
-        btnWrite.setLayoutParams(params);
-        frameLayout.addView(btnWrite);
-
-        btnWrite.setOnClickListener(v ->
-                startActivity(new Intent(GroupBuyListActivity.this, GroupBuyWriteActivity.class)));
-
-        tvBack.setOnClickListener(v -> finish());
+        btnBack.setOnClickListener(v -> finish());
     }
 
     @Override
@@ -83,80 +57,77 @@ public class GroupBuyListActivity extends AppCompatActivity {
     }
 
     private void loadGroupBuys() {
+        listLayout.removeAllViews();
+
         db.collection("group_buys")
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-                    groupBuyList.clear();
-
                     if (queryDocumentSnapshots.isEmpty()) {
-                        tvEmptyState.setVisibility(View.VISIBLE);
-                        rvPosts.setVisibility(View.GONE);
-                    } else {
-                        tvEmptyState.setVisibility(View.GONE);
-                        rvPosts.setVisibility(View.VISIBLE);
-                        groupBuyList.addAll(queryDocumentSnapshots.getDocuments());
+                        TextView emptyText = new TextView(this);
+                        emptyText.setText("등록된 공동구매가 없습니다.");
+                        emptyText.setTextSize(16);
+                        emptyText.setTextColor(0xFF888888);
+                        emptyText.setGravity(Gravity.CENTER);
+                        emptyText.setPadding(0, 50, 0, 50);
+                        listLayout.addView(emptyText);
+                        return;
                     }
-                    adapter.notifyDataSetChanged();
+
+                    queryDocumentSnapshots.forEach(document -> {
+                        String id = document.getId();
+                        String title = safeText(document.getString("title"));
+                        String category = safeText(document.getString("category"));
+                        String region = safeText(document.getString("region"));
+                        String status = safeText(document.getString("status"));
+
+                        Long priceLong = document.getLong("price");
+                        Long currentPeopleLong = document.getLong("currentPeople");
+                        Long maxPeopleLong = document.getLong("maxPeople");
+
+                        int price = priceLong == null ? 0 : priceLong.intValue();
+                        int currentPeople = currentPeopleLong == null ? 0 : currentPeopleLong.intValue();
+                        int maxPeople = maxPeopleLong == null ? 0 : maxPeopleLong.intValue();
+
+                        Button itemButton = new Button(this);
+                        itemButton.setAllCaps(false);
+                        itemButton.setTextColor(0xFF000000);
+                        itemButton.setTextSize(15);
+                        itemButton.setGravity(Gravity.CENTER_VERTICAL);
+                        itemButton.setBackgroundColor(0xFFF5F5F5);
+                        itemButton.setPadding(25, 20, 25, 20);
+
+                        itemButton.setText(
+                                "[" + category + "] " + title + "\n" +
+                                        price + "원 / " + currentPeople + "명 참여 / 최대 " + maxPeople + "명\n" +
+                                        "지역: " + region + " / 상태: " + status
+                        );
+
+                        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT
+                        );
+                        params.setMargins(0, 0, 0, 18);
+                        itemButton.setLayoutParams(params);
+
+                        itemButton.setOnClickListener(v -> {
+                            Intent intent = new Intent(GroupBuyListActivity.this, GroupBuyDetailActivity.class);
+                            intent.putExtra("partyId", id);
+                            startActivity(intent);
+                        });
+
+                        listLayout.addView(itemButton);
+                    });
                 })
                 .addOnFailureListener(e ->
                         Toast.makeText(this, "목록 불러오기 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show());
     }
-    class GroupBuyAdapter extends RecyclerView.Adapter<GroupBuyAdapter.ViewHolder> {
-
-        @NonNull
-        @Override
-        public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View view = LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.item_list, parent, false);
-            return new ViewHolder(view);
-        }
-
-        @Override
-        public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-            DocumentSnapshot document = groupBuyList.get(position);
-
-            String id = document.getId();
-            String category = safeText(document.getString("category"));
-            String title = safeText(document.getString("title"));
-
-            Long priceLong = document.getLong("price");
-            Long currentLong = document.getLong("currentPeople");
-            Long maxLong = document.getLong("maxPeople");
-
-            int price = priceLong == null ? 0 : priceLong.intValue();
-            int currentPeople = currentLong == null ? 0 : currentLong.intValue();
-            int maxPeople = maxLong == null ? 0 : maxLong.intValue();
-
-            holder.tvTitle.setText("[" + (category.equals("없음") ? "공동구매" : category) + "] " + title);
-            holder.tvPrice.setText("예상 금액: " + price + "원");
-            holder.tvParticipants.setText("참여 인원: " + currentPeople + "/" + maxPeople);
-
-            holder.itemView.setOnClickListener(v -> {
-                Intent intent = new Intent(GroupBuyListActivity.this, GroupBuyDetailActivity.class);
-                intent.putExtra("partyId", id);
-                startActivity(intent);
-            });
-        }
-
-        @Override
-        public int getItemCount() {
-            return groupBuyList.size();
-        }
-
-        class ViewHolder extends RecyclerView.ViewHolder {
-            TextView tvTitle, tvPrice, tvParticipants;
-
-            public ViewHolder(@NonNull View itemView) {
-                super(itemView);
-                tvTitle = itemView.findViewById(R.id.tv_item_title);
-                tvPrice = itemView.findViewById(R.id.tv_item_price);
-                tvParticipants = itemView.findViewById(R.id.tv_item_participants);
-            }
-        }
-    }
 
     private String safeText(String value) {
-        return (value == null || value.trim().isEmpty()) ? "없음" : value;
+        if (value == null || value.trim().isEmpty()) {
+            return "없음";
+        }
+
+        return value;
     }
 }

@@ -18,6 +18,7 @@ public class LoginActivity extends AppCompatActivity {
     EditText edtEmail, edtPassword;
     Button btnLogin;
     TextView tvGoRegister;
+
     FirebaseAuth auth;
 
     @Override
@@ -34,15 +35,16 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        edtEmail = findViewById(R.id.et_login_id);
-        edtPassword = findViewById(R.id.et_login_pw);
-        btnLogin = findViewById(R.id.btn_login);
-        tvGoRegister = findViewById(R.id.tv_go_signup);
+        edtEmail = findViewById(R.id.edtEmail);
+        edtPassword = findViewById(R.id.edtPassword);
+        btnLogin = findViewById(R.id.btnLogin);
+        tvGoRegister = findViewById(R.id.tvGoRegister);
 
         btnLogin.setOnClickListener(v -> login());
 
         tvGoRegister.setOnClickListener(v -> {
-            startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
+            Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
+            startActivity(intent);
         });
     }
 
@@ -63,7 +65,9 @@ public class LoginActivity extends AppCompatActivity {
         auth.signInWithEmailAndPassword(email, password)
                 .addOnSuccessListener(authResult -> {
                     Toast.makeText(this, "로그인 성공", Toast.LENGTH_SHORT).show();
-                    startActivity(new Intent(LoginActivity.this, MainActivity.class));
+
+                    Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                    startActivity(intent);
                     finish();
                 })
                 .addOnFailureListener(e -> {

@@ -1,126 +1,117 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/myPageMain"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="30dp"
-    android:background="#FFFFFF">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginBottom="30dp">
-
-        <TextView
-            android:id="@+id/tv_back"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="←"
-            android:textSize="30sp"
-            android:textStyle="bold"
-            android:textColor="#000000"
-            android:paddingEnd="15dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="마이페이지"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#000000" />
-    </LinearLayout>
+    android:background="#FFFFFF"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="#F5F5F5"
-        android:padding="20dp"
-        android:layout_marginBottom="20dp">
+        android:padding="30dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="25dp">
+
+            <Button
+                android:id="@+id/btnMyPageBack"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:text="←"
+                android:textSize="26sp"
+                android:textStyle="bold"
+                android:textColor="#000000"
+                android:backgroundTint="#FFFFFF"
+                android:textAllCaps="false" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="마이페이지"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="#000000"
+                android:layout_marginStart="5dp" />
+
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/tv_my_id"
-            android:layout_width="wrap_content"
+            android:id="@+id/tvUserInfo"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="접속중인 아이디"
-            android:textSize="18sp"
-            android:textStyle="bold"
+            android:text="내 정보 불러오는 중..."
+            android:textSize="16sp"
             android:textColor="#000000"
-            android:layout_marginBottom="5dp"/>
+            android:lineSpacingExtra="4dp"
+            android:background="#F5F5F5"
+            android:padding="20dp"
+            android:layout_marginBottom="20dp" />
+
+        <Button
+            android:id="@+id/btnMyPageCommunity"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:text="커뮤니티 / 리뷰로 이동"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:backgroundTint="#000000"
+            android:textAllCaps="false"
+            android:layout_marginBottom="30dp" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="상태: 마라샹궈 메이트 구하는 중..."
-            android:textSize="14sp"
-            android:textColor="#555555"/>
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginBottom="40dp">
+            android:text="내가 등록한 공동구매"
+            android:textColor="#000000"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp" />
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:id="@+id/myGroupBuyLayout"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:orientation="vertical"
-            android:gravity="center"
-            android:background="#EEEEEE"
-            android:padding="15dp"
-            android:layout_marginEnd="5dp">
+            android:layout_marginBottom="30dp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="매너 점수"
-                android:textColor="#333333"
-                android:textSize="16sp"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="98점"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:textColor="#000000"/>
-        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="내가 등록한 배달비 공유"
+            android:textColor="#000000"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp" />
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:id="@+id/myDeliveryLayout"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:orientation="vertical"
-            android:gravity="center"
-            android:background="#EEEEEE"
-            android:padding="15dp"
-            android:layout_marginStart="5dp">
+            android:layout_marginBottom="30dp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="노쇼 횟수"
-                android:textColor="#333333"
-                android:textSize="16sp"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="0회"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:textColor="#000000"/>
-        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="내가 받은 리뷰"
+            android:textColor="#000000"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp" />
+
+        <LinearLayout
+            android:id="@+id/myReviewLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
     </LinearLayout>
 
-    <Button
-        android:id="@+id/btn_logout"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:text="로그아웃"
-        android:textColor="#FFFFFF"
-        android:backgroundTint="#000000"/>
-
-</LinearLayout>
+</ScrollView>

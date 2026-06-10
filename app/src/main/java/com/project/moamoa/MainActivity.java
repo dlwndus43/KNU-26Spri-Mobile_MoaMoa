@@ -2,8 +2,8 @@ package com.project.moamoa;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -15,9 +15,8 @@ import com.google.firebase.auth.FirebaseAuth;
 
 public class MainActivity extends AppCompatActivity {
 
-    // Button 대신 A가 디자인한 LinearLayout과 TextView로 변수 타입 변경
-    LinearLayout layoutGroupBuy, layoutDelivery, layoutCommunity;
-    TextView menuMyPage;
+    Button btnGroupBuy, btnDelivery, btnCommunity, btnMyPage, btnLogout;
+
     FirebaseAuth auth;
 
     @Override
@@ -26,7 +25,7 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.drawer_layout), (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
@@ -35,29 +34,47 @@ public class MainActivity extends AppCompatActivity {
         auth = FirebaseAuth.getInstance();
 
         if (auth.getCurrentUser() == null) {
-            startActivity(new Intent(MainActivity.this, LoginActivity.class));
+            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+            startActivity(intent);
             finish();
             return;
         }
 
-        layoutGroupBuy = findViewById(R.id.layout_group_buy);
-        layoutDelivery = findViewById(R.id.layout_delivery);
-        layoutCommunity = findViewById(R.id.layout_community);
-        menuMyPage = findViewById(R.id.menu_mypage);
-        // 로그아웃 버튼은 XML에 없으므로 일단 생략 (발표 시연용)
+        btnGroupBuy = findViewById(R.id.btnGroupBuy);
+        btnDelivery = findViewById(R.id.btnDelivery);
+        btnCommunity = findViewById(R.id.btnCommunity);
+        btnMyPage = findViewById(R.id.btnMyPage);
+        btnLogout = findViewById(R.id.btnLogout);
 
-        layoutGroupBuy.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, GroupBuyListActivity.class)));
+        btnGroupBuy.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, GroupBuyListActivity.class);
+            startActivity(intent);
+        });
 
-        layoutDelivery.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, DeliveryListActivity.class)));
+        btnDelivery.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, DeliveryListActivity.class);
+            startActivity(intent);
+        });
 
-        layoutCommunity.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, CommunityActivity.class)));
+        btnCommunity.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, CommunityActivity.class);
+            startActivity(intent);
+        });
 
-        menuMyPage.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, MyPageActivity.class)));
+        btnMyPage.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, MyPageActivity.class);
+            startActivity(intent);
+        });
 
-        // (참고) 서랍장 여는 버튼(btn_menu) 애니메이션 로직은 추후 추가 필요
+        btnLogout.setOnClickListener(v -> {
+            auth.signOut();
+
+            Toast.makeText(this, "로그아웃 되었습니다.", Toast.LENGTH_SHORT).show();
+
+            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        });
     }
 }

@@ -4,11 +4,13 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FieldValue;
@@ -19,9 +21,8 @@ import java.util.Map;
 
 public class GroupBuyWriteActivity extends AppCompatActivity {
 
-    EditText etProductName, etQuantity, etPrice, etMaxPeople, etMethod, etLocation, etContent;
-    Button btnSubmit;
-    TextView btnCancel;
+    EditText edtTitle, edtCategory, edtPrice, edtMaxPeople, edtRegion, edtDescription;
+    Button btnSubmit, btnBack;
 
     FirebaseAuth auth;
     FirebaseFirestore db;
@@ -30,24 +31,29 @@ public class GroupBuyWriteActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_add_post);
+        setContentView(R.layout.activity_group_buy_write);
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.groupBuyWriteMain), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
 
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        etProductName = findViewById(R.id.et_product_name);
-        etQuantity = findViewById(R.id.et_quantity);
-        etPrice = findViewById(R.id.et_estimated_price);
-        etMaxPeople = findViewById(R.id.et_max_people);
-        etMethod = findViewById(R.id.et_distribution_method);
-        etLocation = findViewById(R.id.et_location);
-        etContent = findViewById(R.id.et_post_content);
+        edtTitle = findViewById(R.id.edtTitle);
+        edtCategory = findViewById(R.id.edtCategory);
+        edtPrice = findViewById(R.id.edtPrice);
+        edtMaxPeople = findViewById(R.id.edtMaxPeople);
+        edtRegion = findViewById(R.id.edtRegion);
+        edtDescription = findViewById(R.id.edtDescription);
 
-        btnSubmit = findViewById(R.id.btn_upload);
-        btnCancel = findViewById(R.id.tv_back);
+        btnSubmit = findViewById(R.id.btnSubmit);
+        btnBack = findViewById(R.id.btnBack);
 
         btnSubmit.setOnClickListener(v -> submitGroupBuy());
-        btnCancel.setOnClickListener(v -> finish());
+        btnBack.setOnClickListener(v -> finish());
     }
 
     private void submitGroupBuy() {
@@ -57,18 +63,35 @@ public class GroupBuyWriteActivity extends AppCompatActivity {
             return;
         }
 
-        String title = etProductName.getText().toString().trim();
-        String quantity = etQuantity.getText().toString().trim();
-        String priceText = etPrice.getText().toString().trim();
-        String maxPeopleText = etMaxPeople.getText().toString().trim();
-        String divideMethod = etMethod.getText().toString().trim();
-        String region = etLocation.getText().toString().trim();
-        String content = etContent.getText().toString().trim();
+        String title = edtTitle.getText().toString().trim();
+        String category = edtCategory.getText().toString().trim();
+        String priceText = edtPrice.getText().toString().trim();
+        String maxPeopleText = edtMaxPeople.getText().toString().trim();
+        String region = edtRegion.getText().toString().trim();
+        String description = edtDescription.getText().toString().trim();
 
-        if (TextUtils.isEmpty(title) || TextUtils.isEmpty(quantity) || TextUtils.isEmpty(priceText)
-                || TextUtils.isEmpty(maxPeopleText) || TextUtils.isEmpty(region)
-                || TextUtils.isEmpty(divideMethod)) {
-            Toast.makeText(this, "필수 정보를 모두 입력하세요.", Toast.LENGTH_SHORT).show();
+        if (TextUtils.isEmpty(title)) {
+            Toast.makeText(this, "제품명을 입력하세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (TextUtils.isEmpty(category)) {
+            Toast.makeText(this, "카테고리를 입력하세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (TextUtils.isEmpty(priceText)) {
+            Toast.makeText(this, "가격을 입력하세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (TextUtils.isEmpty(maxPeopleText)) {
+            Toast.makeText(this, "모집 인원을 입력하세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (TextUtils.isEmpty(region)) {
+            Toast.makeText(this, "분배 지역을 입력하세요.", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -83,6 +106,11 @@ public class GroupBuyWriteActivity extends AppCompatActivity {
             return;
         }
 
+        if (price <= 0) {
+            Toast.makeText(this, "가격은 1원 이상 입력하세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         if (maxPeople < 2) {
             Toast.makeText(this, "모집 인원은 최소 2명 이상이어야 합니다.", Toast.LENGTH_SHORT).show();
             return;
@@ -93,17 +121,18 @@ public class GroupBuyWriteActivity extends AppCompatActivity {
 
         Map<String, Object> data = new HashMap<>();
         data.put("type", "group_buy");
-        data.put("category", "공동 구매");
+        data.put("category", category);
         data.put("title", title);
-        data.put("imageUrl", "상세 내용 참조");
-        data.put("productLink", "상세 내용 참조");
         data.put("price", price);
-        data.put("quantity", quantity);
         data.put("maxPeople", maxPeople);
         data.put("currentPeople", 1);
         data.put("region", region);
-        data.put("divideMethod", divideMethod);
-        data.put("account", content.isEmpty() ? "만나서 결제" : content);
+        data.put("description", description);
+        data.put("quantity", "상세 설명 참고");
+        data.put("divideMethod", "직접 분배");
+        data.put("account", TextUtils.isEmpty(description) ? "만나서 결제" : description);
+        data.put("imageUrl", "");
+        data.put("productLink", "");
         data.put("ownerUid", uid);
         data.put("ownerEmail", email);
         data.put("status", "open");
@@ -122,12 +151,17 @@ public class GroupBuyWriteActivity extends AppCompatActivity {
                             .document(documentReference.getId())
                             .collection("participants")
                             .document(uid)
-                            .set(participant);
-
-                    Toast.makeText(this, "공동구매가 등록되었습니다.", Toast.LENGTH_SHORT).show();
-                    finish();
+                            .set(participant)
+                            .addOnSuccessListener(unused -> {
+                                Toast.makeText(this, "공동구매가 등록되었습니다.", Toast.LENGTH_SHORT).show();
+                                finish();
+                            })
+                            .addOnFailureListener(e -> {
+                                Toast.makeText(this, "참여자 정보 저장 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            });
                 })
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "등록 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "등록 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
     }
 }

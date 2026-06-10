@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/communityMain"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#FFFFFF"
+    android:padding="30dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="35dp">
+
+        <Button
+            android:id="@+id/btnCommunityBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:text="←"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:backgroundTint="#FFFFFF"
+            android:textAllCaps="false" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="커뮤니티"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:layout_marginStart="5dp" />
+
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="리뷰를 작성하거나\n다른 사용자의 후기를 확인할 수 있습니다."
+        android:textSize="16sp"
+        android:textColor="#555555"
+        android:lineSpacingExtra="5dp"
+        android:layout_marginBottom="35dp" />
+
+    <Button
+        android:id="@+id/btnReviewWrite"
+        android:layout_width="match_parent"
+        android:layout_height="70dp"
+        android:text="리뷰 작성하기     >"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="#000000"
+        android:gravity="center_vertical"
+        android:backgroundTint="#FFFFFF"
+        android:textAllCaps="false"
+        android:layout_marginBottom="5dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="• 거래한 사용자에게 별점과 후기를 남겨요."
+        android:textColor="#888888"
+        android:textSize="14sp"
+        android:layout_marginBottom="35dp"
+        android:layout_marginStart="5dp" />
+
+    <Button
+        android:id="@+id/btnReviewList"
+        android:layout_width="match_parent"
+        android:layout_height="70dp"
+        android:text="리뷰 목록 보기     >"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="#000000"
+        android:gravity="center_vertical"
+        android:backgroundTint="#FFFFFF"
+        android:textAllCaps="false"
+        android:layout_marginBottom="5dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="• 작성된 리뷰와 별점을 확인해요."
+        android:textColor="#888888"
+        android:textSize="14sp"
+        android:layout_marginStart="5dp" />
+
+</LinearLayout>

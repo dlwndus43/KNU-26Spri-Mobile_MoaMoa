@@ -7,25 +7,28 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.WriteBatch;
 
 public class GroupBuyDetailActivity extends AppCompatActivity {
 
-    TextView tvDetail;
-    TextView tvTitle;
-    TextView tvInfo;
-    TextView btnBack;
-    Button btnJoin;
+    TextView tvTitle, tvWriter, tvCategory, tvPrice, tvPeople, tvRegion, tvStatus, tvDescription;
+    Button btnBack, btnJoin, btnDelete;
 
     FirebaseAuth auth;
     FirebaseFirestore db;
 
     String partyId;
     String ownerUid;
+    String ownerEmail;
     String status;
+
     int currentPeople;
     int maxPeople;
 
@@ -33,20 +36,29 @@ public class GroupBuyDetailActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_group_buy_detail);
 
-        setContentView(R.layout.activity_post_detail);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.groupBuyDetailMain), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
 
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        tvDetail = findViewById(R.id.tv_detail_content);
-        tvTitle = findViewById(R.id.tv_detail_title);
-        tvInfo = findViewById(R.id.tv_detail_info);
-        btnBack = findViewById(R.id.tv_back);
+        tvTitle = findViewById(R.id.tvTitle);
+        tvWriter = findViewById(R.id.tvWriter);
+        tvCategory = findViewById(R.id.tvCategory);
+        tvPrice = findViewById(R.id.tvPrice);
+        tvPeople = findViewById(R.id.tvPeople);
+        tvRegion = findViewById(R.id.tvRegion);
+        tvStatus = findViewById(R.id.tvStatus);
+        tvDescription = findViewById(R.id.tvDescription);
 
-        btnJoin = findViewById(R.id.btn_open_chat);
-        btnJoin.setText("공동구매 참여하기");
-
+        btnBack = findViewById(R.id.btnBack);
+        btnJoin = findViewById(R.id.btnJoin);
+        btnDelete = findViewById(R.id.btnDelete);
 
         partyId = getIntent().getStringExtra("partyId");
 
@@ -56,8 +68,9 @@ public class GroupBuyDetailActivity extends AppCompatActivity {
             return;
         }
 
-        btnJoin.setOnClickListener(v -> joinParty());
         btnBack.setOnClickListener(v -> finish());
+        btnJoin.setOnClickListener(v -> joinParty());
+        btnDelete.setOnClickListener(v -> deleteParty());
 
         loadDetail();
     }
@@ -73,17 +86,18 @@ public class GroupBuyDetailActivity extends AppCompatActivity {
                         return;
                     }
 
-                    String category = document.getString("category");
-                    String title = document.getString("title");
-                    String imageUrl = document.getString("imageUrl");
-                    String productLink = document.getString("productLink");
-                    String quantity = document.getString("quantity");
-                    String region = document.getString("region");
-                    String divideMethod = document.getString("divideMethod");
-                    String account = document.getString("account");
+                    String title = safeText(document.getString("title"));
+                    String category = safeText(document.getString("category"));
+                    String region = safeText(document.getString("region"));
+                    String description = safeText(document.getString("description"));
+                    String quantity = safeText(document.getString("quantity"));
+                    String divideMethod = safeText(document.getString("divideMethod"));
+                    String account = safeText(document.getString("account"));
+                    String productLink = safeText(document.getString("productLink"));
 
                     ownerUid = document.getString("ownerUid");
-                    status = document.getString("status");
+                    ownerEmail = safeText(document.getString("ownerEmail"));
+                    status = safeText(document.getString("status"));
 
                     Long priceLong = document.getLong("price");
                     Long currentLong = document.getLong("currentPeople");
@@ -93,30 +107,25 @@ public class GroupBuyDetailActivity extends AppCompatActivity {
                     currentPeople = currentLong == null ? 0 : currentLong.intValue();
                     maxPeople = maxLong == null ? 0 : maxLong.intValue();
 
-                    tvTitle.setText(title + " 같이 사실 분!");
-                    tvInfo.setText((category != null ? category : "공동구매") + " | " + region);
+                    tvTitle.setText(title);
+                    tvWriter.setText("작성자: " + ownerEmail);
+                    tvCategory.setText("카테고리: " + category);
+                    tvPrice.setText("가격: " + price + "원");
+                    tvPeople.setText("참여 인원: " + currentPeople + " / " + maxPeople + "명");
+                    tvRegion.setText("지역: " + region);
+                    tvStatus.setText("상태: " + statusText(status));
 
-                    tvDetail.setText(
-                            "공동구매 상세\n\n" +
-                                    "가격: " + price + "원\n" +
-                                    "개수/수량: " + quantity + "\n" +
-                                    "모집 인원: " + currentPeople + " / " + maxPeople + "명\n" +
+                    tvDescription.setText(
+                            "상세 설명\n\n" +
+                                    description + "\n\n" +
+                                    "수량: " + quantity + "\n" +
                                     "분배 방식: " + divideMethod + "\n" +
-                                    "계좌: " + account + "\n" +
-                                    "상태: " + status + "\n\n" +
-                                    "상품 링크: " + imageText(productLink) + "\n" +
-                                    "이미지 URL: " + imageText(imageUrl)
+                                    "결제 정보: " + account + "\n" +
+                                    "상품 링크: " + productLink
                     );
                 })
                 .addOnFailureListener(e ->
                         Toast.makeText(this, "상세 조회 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show());
-    }
-
-    private String imageText(String value) {
-        if (value == null || value.trim().isEmpty()) {
-            return "없음";
-        }
-        return value;
     }
 
     private void joinParty() {
@@ -193,5 +202,63 @@ public class GroupBuyDetailActivity extends AppCompatActivity {
             loadDetail();
         }).addOnFailureListener(e ->
                 Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show());
+    }
+
+    private void deleteParty() {
+        if (auth.getCurrentUser() == null) {
+            Toast.makeText(this, "로그인이 필요합니다.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String uid = auth.getCurrentUser().getUid();
+
+        if (ownerUid == null || !uid.equals(ownerUid)) {
+            Toast.makeText(this, "작성자만 삭제할 수 있습니다.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (currentPeople > 1) {
+            Toast.makeText(this, "참여자가 있어 삭제할 수 없습니다.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        DocumentReference partyRef = db.collection("group_buys").document(partyId);
+        DocumentReference participantRef = partyRef.collection("participants").document(uid);
+
+        WriteBatch batch = db.batch();
+        batch.delete(participantRef);
+        batch.delete(partyRef);
+
+        batch.commit()
+                .addOnSuccessListener(unused -> {
+                    Toast.makeText(this, "삭제되었습니다.", Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this, "삭제 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+    }
+
+    private String safeText(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return "없음";
+        }
+
+        return value;
+    }
+
+    private String statusText(String value) {
+        if ("open".equals(value)) {
+            return "모집 중";
+        }
+
+        if ("full".equals(value)) {
+            return "모집 완료";
+        }
+
+        if ("closed".equals(value)) {
+            return "마감";
+        }
+
+        return safeText(value);
     }
 }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/loginMain"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -11,7 +12,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="MoA."
-        android:fontFamily="@font/mali_bold"
         android:textSize="40sp"
         android:textStyle="bold"
         android:textColor="#000000"
@@ -28,28 +28,31 @@
         android:gravity="center" />
 
     <EditText
-        android:id="@+id/et_login_id"
+        android:id="@+id/edtEmail"
         android:layout_width="match_parent"
         android:layout_height="50dp"
-        android:hint="이메일 또는 전화번호"
+        android:hint="이메일"
+        android:inputType="textEmailAddress"
         android:background="#F5F5F5"
         android:textColor="#000000"
-        android:padding="10dp"
-        android:layout_marginBottom="15dp"/>
+        android:textColorHint="#888888"
+        android:padding="12dp"
+        android:layout_marginBottom="15dp" />
 
     <EditText
-        android:id="@+id/et_login_pw"
+        android:id="@+id/edtPassword"
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:hint="비밀번호"
         android:inputType="textPassword"
         android:background="#F5F5F5"
         android:textColor="#000000"
-        android:padding="10dp"
-        android:layout_marginBottom="30dp"/>
+        android:textColorHint="#888888"
+        android:padding="12dp"
+        android:layout_marginBottom="30dp" />
 
     <Button
-        android:id="@+id/btn_login"
+        android:id="@+id/btnLogin"
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:text="로그인"
@@ -57,10 +60,11 @@
         android:textStyle="bold"
         android:textColor="#FFFFFF"
         android:backgroundTint="#000000"
-        android:layout_marginBottom="20dp"/>
+        android:textAllCaps="false"
+        android:layout_marginBottom="20dp" />
 
     <TextView
-        android:id="@+id/tv_go_signup"
+        android:id="@+id/tvGoRegister"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="아직 계정이 없으신가요? 회원가입"
@@ -68,5 +72,6 @@
         android:textSize="16sp"
         android:gravity="center"
         android:textStyle="bold"
-        android:padding="10dp"/>
+        android:padding="10dp" />
+
 </LinearLayout>

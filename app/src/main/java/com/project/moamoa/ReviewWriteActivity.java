@@ -2,14 +2,16 @@ package com.project.moamoa;
 
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.TextView;
+import android.widget.RatingBar;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FieldValue;
@@ -20,9 +22,9 @@ import java.util.Map;
 
 public class ReviewWriteActivity extends AppCompatActivity {
 
-    EditText etTargetEmail, etScore, etContent;
-    Button btnSubmit;
-    TextView btnCancel;
+    EditText edtTargetEmail, edtReviewContent;
+    RatingBar ratingBar;
+    Button btnSubmitReview, btnReviewWriteBack;
 
     FirebaseAuth auth;
     FirebaseFirestore db;
@@ -31,31 +33,26 @@ public class ReviewWriteActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_add_post);
+        setContentView(R.layout.activity_review_write);
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.reviewWriteMain), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
 
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        etTargetEmail = findViewById(R.id.et_product_name);
-        etScore = findViewById(R.id.et_estimated_price);
-        etContent = findViewById(R.id.et_post_content);
+        edtTargetEmail = findViewById(R.id.edtTargetEmail);
+        edtReviewContent = findViewById(R.id.edtReviewContent);
+        ratingBar = findViewById(R.id.ratingBar);
 
-        findViewById(R.id.rg_category_main).setVisibility(View.GONE);
-        findViewById(R.id.et_quantity).setVisibility(View.GONE);
-        findViewById(R.id.et_max_people).setVisibility(View.GONE);
-        findViewById(R.id.et_distribution_method).setVisibility(View.GONE);
-        findViewById(R.id.et_location).setVisibility(View.GONE);
-        findViewById(R.id.iv_upload_image).setVisibility(View.GONE);
+        btnSubmitReview = findViewById(R.id.btnSubmitReview);
+        btnReviewWriteBack = findViewById(R.id.btnReviewWriteBack);
 
-        etTargetEmail.setHint("대상 이메일 입력");
-        etScore.setHint("별점 (1~5점)");
-
-        btnSubmit = findViewById(R.id.btn_upload);
-        btnSubmit.setText("리뷰 등록하기");
-        btnCancel = findViewById(R.id.tv_back);
-
-        btnSubmit.setOnClickListener(v -> submitReview());
-        btnCancel.setOnClickListener(v -> finish());
+        btnSubmitReview.setOnClickListener(v -> submitReview());
+        btnReviewWriteBack.setOnClickListener(v -> finish());
     }
 
     private void submitReview() {
@@ -65,25 +62,23 @@ public class ReviewWriteActivity extends AppCompatActivity {
             return;
         }
 
-        String targetEmail = etTargetEmail.getText().toString().trim();
-        String scoreText = etScore.getText().toString().trim();
-        String content = etContent.getText().toString().trim();
+        String targetEmail = edtTargetEmail.getText().toString().trim();
+        String content = edtReviewContent.getText().toString().trim();
 
-        if (TextUtils.isEmpty(targetEmail) || TextUtils.isEmpty(scoreText) || TextUtils.isEmpty(content)) {
-            Toast.makeText(this, "필수 정보를 모두 입력하세요.", Toast.LENGTH_SHORT).show();
-            return;
-        }
+        int score = (int) ratingBar.getRating();
 
-        int score;
-        try {
-            score = Integer.parseInt(scoreText);
-        } catch (NumberFormatException e) {
-            Toast.makeText(this, "별점은 숫자로 입력하세요.", Toast.LENGTH_SHORT).show();
+        if (TextUtils.isEmpty(targetEmail)) {
+            Toast.makeText(this, "리뷰 대상자 이메일을 입력하세요.", Toast.LENGTH_SHORT).show();
             return;
         }
 
         if (score < 1 || score > 5) {
-            Toast.makeText(this, "별점은 1점부터 5점까지 입력하세요.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "별점은 1점부터 5점까지 선택하세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (TextUtils.isEmpty(content)) {
+            Toast.makeText(this, "리뷰 내용을 입력하세요.", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -121,10 +116,12 @@ public class ReviewWriteActivity extends AppCompatActivity {
                                 Toast.makeText(this, "리뷰가 등록되었습니다.", Toast.LENGTH_SHORT).show();
                                 finish();
                             })
-                            .addOnFailureListener(e ->
-                                    Toast.makeText(this, "리뷰 등록 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                            .addOnFailureListener(e -> {
+                                Toast.makeText(this, "리뷰 등록 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            });
                 })
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "사용자 조회 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "사용자 조회 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
     }
 }

@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+
+    <color name="moa_primary">#0066CC</color>
+    <color name="moa_primary_focus">#0071E3</color>
+    <color name="moa_primary_dark">#2997FF</color>
+
+    <color name="moa_ink">#1D1D1F</color>
+    <color name="moa_ink_muted">#7A7A7A</color>
+    <color name="moa_body_muted">#666666</color>
+
+    <color name="moa_canvas">#FFFFFF</color>
+    <color name="moa_canvas_parchment">#F5F5F7</color>
+    <color name="moa_surface_pearl">#FAFAFC</color>
+    <color name="moa_surface_dark">#272729</color>
+
+    <color name="moa_hairline">#E0E0E0</color>
+    <color name="moa_divider_soft">#F0F0F0</color>
 </resources>

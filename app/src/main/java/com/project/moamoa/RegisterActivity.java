@@ -19,10 +19,9 @@ import java.util.Map;
 
 public class RegisterActivity extends AppCompatActivity {
 
-    // XML에 있는 실제 이름표들에 맞춰 변수 선언
-    EditText etEmail, etPassword;
+    EditText edtRegisterEmail, edtRegisterPassword, edtNickname, edtRegion;
     Button btnRegister;
-    TextView tvBack;
+    TextView tvGoLogin;
 
     FirebaseAuth auth;
     FirebaseFirestore db;
@@ -31,28 +30,36 @@ public class RegisterActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_signup);
+        setContentView(R.layout.activity_register);
 
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        // XML의 정확한 ID들과 1:1 완벽 매핑! (빨간 줄 안녕!)
-        etEmail = findViewById(R.id.et_signup_id);
-        etPassword = findViewById(R.id.et_signup_pw);
-        btnRegister = findViewById(R.id.btn_signup_submit);
-        tvBack = findViewById(R.id.tv_back); // 상단 뒤로가기(←) 버튼을 취소 버튼으로 활용
+        edtRegisterEmail = findViewById(R.id.edtRegisterEmail);
+        edtRegisterPassword = findViewById(R.id.edtRegisterPassword);
+        edtNickname = findViewById(R.id.edtNickname);
+        edtRegion = findViewById(R.id.edtRegion);
+        btnRegister = findViewById(R.id.btnRegister);
+        tvGoLogin = findViewById(R.id.tvGoLogin);
 
-        // 버튼 클릭 이벤트 연결
         btnRegister.setOnClickListener(v -> register());
-        tvBack.setOnClickListener(v -> finish());
+
+        tvGoLogin.setOnClickListener(v -> finish());
     }
 
     private void register() {
-        String email = etEmail.getText().toString().trim();
-        String password = etPassword.getText().toString().trim();
+        String email = edtRegisterEmail.getText().toString().trim();
+        String password = edtRegisterPassword.getText().toString().trim();
+        String nickname = edtNickname.getText().toString().trim();
+        String region = edtRegion.getText().toString().trim();
 
-        if (TextUtils.isEmpty(email) || TextUtils.isEmpty(password)) {
-            Toast.makeText(this, "이메일과 비밀번호를 모두 입력하세요.", Toast.LENGTH_SHORT).show();
+        if (TextUtils.isEmpty(email)) {
+            Toast.makeText(this, "이메일을 입력하세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (TextUtils.isEmpty(password)) {
+            Toast.makeText(this, "비밀번호를 입력하세요.", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -61,27 +68,47 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
+        if (TextUtils.isEmpty(nickname)) {
+            Toast.makeText(this, "닉네임을 입력하세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (TextUtils.isEmpty(region)) {
+            Toast.makeText(this, "지역을 입력하세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         auth.createUserWithEmailAndPassword(email, password)
                 .addOnSuccessListener(authResult -> {
+                    if (authResult.getUser() == null) {
+                        Toast.makeText(this, "회원 정보 생성에 실패했습니다.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
                     String uid = authResult.getUser().getUid();
 
-                    // 화면에 없는 닉네임과 지역은 임시 데이터로 안전하게 채워넣기 (에러 방지)
                     Map<String, Object> user = new HashMap<>();
                     user.put("uid", uid);
                     user.put("email", email);
-                    user.put("nickname", "모아모아유저"); // 임시 닉네임 자동 입력
-                    user.put("region", "지역 미설정");   // 임시 지역 자동 입력
+                    user.put("nickname", nickname);
+                    user.put("region", region);
                     user.put("reviewScore", 0.0);
                     user.put("partyCount", 0);
                     user.put("createdAt", FieldValue.serverTimestamp());
 
-                    db.collection("users").document(uid).set(user)
+                    db.collection("users")
+                            .document(uid)
+                            .set(user)
                             .addOnSuccessListener(unused -> {
-                                Toast.makeText(this, "회원가입 성공!", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(this, "회원가입 성공", Toast.LENGTH_SHORT).show();
                                 finish();
                             })
-                            .addOnFailureListener(e -> Toast.makeText(this, "정보 저장 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                            .addOnFailureListener(e -> {
+                                Toast.makeText(this, "회원 정보 저장 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            });
                 })
-                .addOnFailureListener(e -> Toast.makeText(this, "회원가입 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "회원가입 실패: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
     }
 }
